@@ -1,10 +1,40 @@
 // Canonical, framework-independent color and foundation tokens.
 export const palette = Object.freeze({
-  "powder-white": "#F4FAFF", "powder-blue": "#BFD9F2",
-  "cool-paper": "#F5F6F2", "signal-red": "#FF3838",
-  "court-green": "#38734B", "pastel-yellow": "#F6E7A2",
-  ink: "#151515", white: "#FFFFFF"
+  "powder-white": "#F4FAFF",
+  "cool-paper": "#F5F6F2",
+  "ink": "#151515",
+  "mid-gray": "#5C6360",
+  "powder-blue": "#BFD9F2",
+  "court-green": "#38734B",
+  "pastel-yellow": "#F6E7A2",
+  "signal-red": "#FF3838"
 });
+
+export const paletteGroups = Object.freeze([
+  {
+    "title": "Surfaces",
+    "keys": [
+      "powder-white",
+      "cool-paper"
+    ]
+  },
+  {
+    "title": "Ink & borders",
+    "keys": [
+      "ink",
+      "mid-gray"
+    ]
+  },
+  {
+    "title": "Court accents",
+    "keys": [
+      "powder-blue",
+      "court-green",
+      "pastel-yellow",
+      "signal-red"
+    ]
+  }
+].map(group => Object.freeze({ ...group, keys: Object.freeze(group.keys) })));
 
 export const foundations = Object.freeze({
   "font-display": "'Bricolage Grotesque', 'Teachers', system-ui, sans-serif",
@@ -13,31 +43,57 @@ export const foundations = Object.freeze({
   "space-1": "4px", "space-2": "8px", "space-3": "12px",
   "space-4": "16px", "space-5": "20px", "space-6": "24px",
   "space-8": "32px", "space-12": "48px", "space-16": "64px",
-  "radius-sm": "4px", "radius-md": "8px",
+  "radius-architectural": "2px", "stroke": "1px", "focus-width": "3px",
+  "grain-opacity": "0.025", "metadata-tracking": "0.08em", "display-tracking": "-0.03em",
+  "display-leading": "1.05",
   "duration-fast": "120ms", "duration-normal": "220ms",
-  "ease-standard": "cubic-bezier(0.2, 0, 0, 1)"
+  "ease-standard": "cubic-bezier(0.2, 0, 0, 1)",
+  "ease-ball": "cubic-bezier(0.22, 1.25, 0.36, 1)"
 });
 
 export const themes = Object.freeze({
   light: Object.freeze({
-    canvas: palette["cool-paper"], surface: palette["powder-white"],
-    text: palette.ink, muted: "#505753", border: "#69746B",
-    primary: "#B51E26", "on-primary": palette.white, "primary-hover": "#92171E",
-    secondary: palette["powder-blue"], "on-secondary": palette.ink,
-    "secondary-hover": "#ABCBE9", focus: "#235A37",
-    success: "#235A37", "on-success": palette.white,
-    error: "#B51E26", "on-error": palette.white,
-    warning: palette["pastel-yellow"], "on-warning": palette.ink
-  }),
+  "canvas": "#F5F6F2",
+  "surface": "#F4FAFF",
+  "text": "#151515",
+  "muted": "#5C6360",
+  "border": "#5C6360",
+  "hairline": "rgba(21,21,21,0.18)",
+  "primary": "#38734B",
+  "on-primary": "#FFFFFF",
+  "primary-hover": "#235A37",
+  "secondary": "#BFD9F2",
+  "on-secondary": "#151515",
+  "secondary-hover": "#ABCBE9",
+  "focus": "#235A37",
+  "success": "#235A37",
+  "on-success": "#FFFFFF",
+  "error": "#B51E26",
+  "on-error": "#FFFFFF",
+  "warning": "#F6E7A2",
+  "on-warning": "#151515"
+}),
   dark: Object.freeze({
-    canvas: "#151515", surface: "#202521",
-    text: "#F4FAFF", muted: "#B9C2BC", border: "#929F96",
-    primary: "#FF7773", "on-primary": "#151515", "primary-hover": "#FFA29F",
-    secondary: "#BFD9F2", "on-secondary": "#151515", "secondary-hover": "#D9E9F8",
-    focus: "#B5E4B3", success: "#B5E4B3", "on-success": "#151515",
-    error: "#FF7773", "on-error": "#151515",
-    warning: "#F6E7A2", "on-warning": "#151515"
-  })
+  "canvas": "#0E100F",
+  "surface": "#171A18",
+  "text": "#F4FAFF",
+  "muted": "#B9C2BC",
+  "border": "#929F96",
+  "hairline": "rgba(255,255,255,0.10)",
+  "primary": "#38734B",
+  "on-primary": "#FFFFFF",
+  "primary-hover": "#306742",
+  "secondary": "#BFD9F2",
+  "on-secondary": "#151515",
+  "secondary-hover": "#D9E9F8",
+  "focus": "#B5E4B3",
+  "success": "#B5E4B3",
+  "on-success": "#151515",
+  "error": "#FF7773",
+  "on-error": "#151515",
+  "warning": "#F6E7A2",
+  "on-warning": "#151515"
+})
 });
 
 export function themeVariables(mode) {
@@ -73,3 +129,13 @@ export const textPairs = Object.freeze([
   ["on-success", "success"], ["on-error", "error"], ["on-warning", "warning"],
   ["error", "surface"], ["success", "surface"]
 ]);
+
+// The badge describes a real foreground/background pair, not an assumed rating.
+export function swatchContrast(background) {
+  const candidates = [
+    { name: 'Ink', foreground: palette.ink },
+    { name: 'Powder white', foreground: palette['powder-white'] }
+  ].map(candidate => ({ ...candidate, ratio: contrast(candidate.foreground, background) }));
+  const best = candidates.reduce((a, b) => a.ratio >= b.ratio ? a : b);
+  return { ...best, passes: best.ratio >= 4.5 };
+}
