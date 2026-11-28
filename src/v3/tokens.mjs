@@ -37,7 +37,8 @@ export const paletteGroups = Object.freeze([
 ].map(group => Object.freeze({ ...group, keys: Object.freeze(group.keys) })));
 
 export const foundations = Object.freeze({
-  "font-display": "'Bricolage Grotesque', 'Teachers', system-ui, sans-serif",
+  "font-display": "'Korwyn Court Display', 'Bricolage Grotesque', 'Teachers', system-ui, sans-serif",
+  "font-heading": "'Bricolage Grotesque', 'Teachers', system-ui, sans-serif",
   "font-body": "'Teachers', system-ui, sans-serif",
   "font-mono": "'JetBrains Mono', ui-monospace, monospace",
   "space-1": "4px", "space-2": "8px", "space-3": "12px",
