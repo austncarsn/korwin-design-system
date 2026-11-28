@@ -1,16 +1,16 @@
 import { useState } from 'react';
-import type { CSSProperties, FormEvent, ReactNode } from 'react';
-import { palette, foundations, themes, themeVariables, exportCss, contrast, textPairs } from './tokens.mjs';
+import type { ButtonHTMLAttributes, CSSProperties, FormEvent, ReactNode } from 'react';
+import { palette, foundations, themes, themeVariables, exportCss, contrast, textPairs, paletteGroups, swatchContrast } from './tokens.mjs';
 import './styles.css';
 
 type Mode = 'light' | 'dark';
 type Variant = 'primary' | 'secondary' | 'outline';
 
-function Button({ children, variant = 'outline', ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+function Button({ children, variant = 'outline', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return <button type="button" {...props} className={'btn btn-' + variant}>{children}</button>;
 }
-function Section({ number, title, intro, children }: { number: string; title: string; intro: string; children: ReactNode }) {
-  return <section className="section" aria-label={title}>
+function Section({ id, number, title, intro, children }: { id?: string; number: string; title: string; intro: string; children: ReactNode }) {
+  return <section className="section" id={id} aria-label={title}>
     <div className="section-heading"><div><p className="eyebrow">{number} / {title}</p><h2>{title}</h2></div><p>{intro}</p></div>
     {children}
   </section>;
@@ -19,6 +19,7 @@ function Section({ number, title, intro, children }: { number: string; title: st
 export default function Korwin() {
   const [mode, setMode] = useState<Mode>('light');
   const [notice, setNotice] = useState('');
+  const [buttonNotice, setButtonNotice] = useState('');
   const [email, setEmail] = useState('');
   const [formStatus, setFormStatus] = useState<'idle' | 'invalid' | 'success'>('idle');
   const semantic = themes[mode];
@@ -54,18 +55,58 @@ export default function Korwin() {
         <Button aria-pressed={mode === 'dark'} onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>{mode === 'light' ? 'Dark theme' : 'Light theme'}</Button>
       </div>
     </div></header>
-    <main className="wrap" id="main">
-      <div className="hero">
-        <div><p className="eyebrow">Design system / 03 / Alpha</p><h1>Korwin.</h1><p className="intro">Expressive foundations for clear, functional interfaces. Built to be used, not merely admired.</p>
-          <div className="actions"><Button variant="primary" onClick={download}>Download tokens</Button><Button variant="secondary" onClick={() => copy(exportCss(), 'CSS tokens')}>Copy CSS</Button></div>
-          <p className="status mono" role="status">{notice}</p>
+    <main className="wrap" id="main" tabIndex={-1}>
+      <section className="hero" data-theme="light" style={themeVariables('light') as CSSProperties} aria-labelledby="hero-title">
+        <div className="specimen-header">
+          <p className="eyebrow"><span className="status-dot" aria-hidden="true" />Korwin / Design system / 03</p>
+          <span className="eyebrow">Fig. 01 / MT / 26</span>
         </div>
-        <div className="court" aria-hidden="true"><div className="court-inner"><span /></div></div>
-      </div>
-      <Section number="01" title="Color" intro="Seven distinctive brand colors and white, with independent semantic roles. Select any swatch to copy its hex value.">
-        <div className="swatches">{Object.entries(palette).map(([name, value]) => <button className="swatch" key={name} onClick={() => copy(value, value)} aria-label={'Copy ' + name + ' ' + value}>
-          <span className="swatch-color" style={{ background: value }} /><span className="swatch-info"><strong>{name.replaceAll('-', ' ')}</strong><span className="mono">{value}</span></span>
-        </button>)}</div>
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <p className="eyebrow">Foundation study / 3.0 alpha</p>
+            <h1 id="hero-title">Form meets function.</h1>
+            <p className="intro">Expressive foundations for clear, functional interfaces. A design system governed by rules, not decoration.</p>
+          </div>
+          <div className="court-stack">
+            <div className="court" aria-hidden="true">
+              <svg viewBox="0 0 320 176" className="court-drawing">
+                <g fill="none" stroke="currentColor" style={{ strokeWidth: 'var(--stroke)' }}>
+                  <rect x="12" y="12" width="296" height="152" vectorEffect="non-scaling-stroke" />
+                  <path d="M12 32H308 M12 144H308 M160 12V164 M84 32V144 M236 32V144 M84 88H236" vectorEffect="non-scaling-stroke" />
+                </g>
+                <circle className="court-ball" cx="118" cy="60" r="7" fill="var(--color-pastel-yellow)" />
+              </svg>
+            </div>
+            <div className="hero-actions">
+              <a className="btn btn-primary explore-link" href="#color">Explore system</a>
+              <a className="btn btn-secondary components-link" href="#components">View components</a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <Section id="color" number="01" title="Color" intro="Three semantic groups. Each swatch reports the higher contrast against Ink or Powder white. Select a swatch to copy its hex value.">
+        <div className="palette-groups">{paletteGroups.map(group => <section className="palette-group" key={group.title} aria-label={group.title}>
+          <h3 className="metadata group-title">{group.title}</h3>
+          <div className="swatches">{group.keys.map(name => {
+            const value = palette[name as keyof typeof palette];
+            const pair = swatchContrast(value);
+            // Round down for display so a near-threshold ratio never looks higher.
+            const ratioLabel = (Math.floor(pair.ratio * 100) / 100).toFixed(2) + ':1';
+            const isMicro = name === 'signal-red';
+            const badge = <span className="contrast-label metadata" style={isMicro ? undefined : { color: pair.foreground }}>{pair.passes ? 'AA' : 'Below AA'} {ratioLabel}<span>vs {pair.name}</span></span>;
+            return <button type="button" className={'swatch' + (isMicro ? ' swatch-micro' : '')} key={name}
+              onClick={() => copy(value, value)}
+              aria-label={'Copy ' + name + ' ' + value + '. ' + (pair.passes ? 'AA' : 'Below AA') + ' ' + ratioLabel + ' against ' + pair.name}>
+              <span className="swatch-color" style={isMicro ? undefined : { background: value }}>
+                {isMicro && <span className="micro-chip" style={{ background: value }} aria-hidden="true" />}
+                {badge}
+              </span>
+              <span className="swatch-info metadata"><span>{name.replaceAll('-', ' ')}</span><span className="muted">{value}</span></span>
+            </button>;
+          })}</div>
+        </section>)}</div>
+        <div className="actions color-actions"><Button variant="primary" onClick={download}>Download tokens</Button><Button variant="secondary" onClick={() => copy(exportCss(), 'CSS tokens')}>Copy CSS</Button></div>
+        <p className="status mono" role="status">{notice}</p>
       </Section>
       <Section number="02" title="Typography" intro="Expressive display, readable interface text and precise technical annotations.">
         <div className="specimens">
@@ -73,13 +114,13 @@ export default function Korwin() {
           <div className="specimen"><p className="eyebrow">Teachers / Interface</p><p className="body-sample">Make the complex feel remarkably simple.</p><p className="mono muted">JetBrains Mono / 12px / Technical</p></div>
         </div>
       </Section>
-      <Section number="03" title="Components" intro="Working native controls with visible focus, feedback and reduced-motion support. This is the initial component set.">
+      <Section id="components" number="03" title="Components" intro="Working native controls with visible focus, feedback and reduced-motion support. This is the initial component set.">
         <div className="panel-grid">
           <div className="panel"><h3>Buttons</h3><div className="actions">
-            <Button variant="primary" onClick={() => setNotice('Primary action selected.')}>Primary</Button>
-            <Button variant="secondary" onClick={() => setNotice('Secondary action selected.')}>Secondary</Button>
-            <Button onClick={() => setNotice('Outline action selected.')}>Outline</Button><Button disabled>Disabled</Button>
-          </div><p className="status mono" aria-hidden="true">{notice}</p></div>
+            <Button variant="primary" onClick={() => setButtonNotice('Primary action selected.')}>Primary</Button>
+            <Button variant="secondary" onClick={() => setButtonNotice('Secondary action selected.')}>Secondary</Button>
+            <Button onClick={() => setButtonNotice('Outline action selected.')}>Outline</Button><Button disabled>Disabled</Button>
+          </div><p className="status mono" role="status">{buttonNotice}</p></div>
           <form className="panel" onSubmit={submit} noValidate>
             <h3>Form field</h3><div className="field">
               <label htmlFor="demo-email">Email address</label>
@@ -95,10 +136,10 @@ export default function Korwin() {
           <tbody>{textPairs.map(([fg, bg]) => { const a = semantic[fg as keyof typeof semantic], b = semantic[bg as keyof typeof semantic], ratio = contrast(a, b); return <tr key={fg + bg}><td className="mono">{fg} / {bg}</td><td><span className="pair" aria-label={a + ' on ' + b}><span style={{ background: a }} /><span style={{ background: b }} /></span></td><td className="mono">{ratio.toFixed(2)}:1</td><td>{ratio >= 4.5 ? 'Pass' : 'Fail'}</td></tr>; })}</tbody>
         </table></div>
       </Section>
-      <Section number="05" title="Rhythm" intro="A four-pixel spacing scale, restrained corner radii and short, purposeful transitions.">
+      <Section number="05" title="Rhythm" intro="A four-pixel spacing scale, 2px architectural corners, a 1px structural stroke and short, purposeful transitions.">
         <div className="panel space-demo">{Object.entries(foundations).filter(([name]) => name.startsWith('space-')).map(([name, value]) => <div className="space-row" key={name}><code className="mono">{value}</code><span className="space-bar" style={{ width: value }} aria-hidden="true" /><span className="mono muted">{name}</span></div>)}</div>
       </Section>
-      <footer><span>Korwin 3.0 alpha / Austin Carson</span><a href="https://github.com/austncarsn/korwin-design-system">Source code</a></footer>
+      <footer className="metadata"><span>Korwin 3.0 alpha / Austin Carson</span><a href="https://github.com/austncarsn/korwin-design-system">Source code</a></footer>
     </main>
   </div>;
 }
