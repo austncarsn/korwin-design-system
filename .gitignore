@@ -9,3 +9,6 @@ coverage/
 !.env.example
 .DS_Store
 *.log
+
+# Generated from original source by npm run font:build
+/public/fonts/korwyn-court-display.ttf
