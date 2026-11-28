@@ -16,7 +16,7 @@ function Section({ id, number, title, intro, children }: { id?: string; number: 
   </section>;
 }
 
-export default function Korwin() {
+export default function Korwyn() {
   const [mode, setMode] = useState<Mode>('light');
   const [notice, setNotice] = useState('');
   const [buttonNotice, setButtonNotice] = useState('');
@@ -35,7 +35,7 @@ export default function Korwin() {
   function download() {
     const url = URL.createObjectURL(new Blob([exportCss()], { type: 'text/css' }));
     const a = document.createElement('a');
-    a.href = url; a.download = 'korwin-3.tokens.css';
+    a.href = url; a.download = 'korwyn-3.tokens.css';
     document.body.appendChild(a); a.click(); a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNotice('Token export requested.');
@@ -46,10 +46,10 @@ export default function Korwin() {
     setFormStatus(valid ? 'success' : 'invalid');
   }
 
-  return <div className="korwin" data-theme={mode} style={themeVariables(mode) as CSSProperties}>
+  return <div className="korwyn" data-theme={mode} style={themeVariables(mode) as CSSProperties}>
     <a className="skip" href="#main">Skip to content</a>
     <header><div className="wrap topbar">
-      <a className="mark" href="./">KORWIN<span aria-hidden="true">.</span></a>
+      <a className="mark" href="./">KORWYN<span aria-hidden="true">.</span></a>
       <div className="top-actions">
         <a href="?version=2">Version 2 archive</a>
         <Button aria-pressed={mode === 'dark'} onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>{mode === 'light' ? 'Dark theme' : 'Light theme'}</Button>
@@ -58,7 +58,7 @@ export default function Korwin() {
     <main className="wrap" id="main" tabIndex={-1}>
       <section className="hero" data-theme="light" style={themeVariables('light') as CSSProperties} aria-labelledby="hero-title">
         <div className="specimen-header">
-          <p className="eyebrow"><span className="status-dot" aria-hidden="true" />Korwin / Design system / 03</p>
+          <p className="eyebrow"><span className="status-dot" aria-hidden="true" />Korwyn / Design system / 03</p>
           <span className="eyebrow">Fig. 01 / MT / 26</span>
         </div>
         <div className="hero-grid">
@@ -108,11 +108,12 @@ export default function Korwin() {
         <div className="actions color-actions"><Button variant="primary" onClick={download}>Download tokens</Button><Button variant="secondary" onClick={() => copy(exportCss(), 'CSS tokens')}>Copy CSS</Button></div>
         <p className="status mono" role="status">{notice}</p>
       </Section>
-      <Section number="02" title="Typography" intro="Expressive display, readable interface text and precise technical annotations.">
+      <Section number="02" title="Typography" intro="An original architectural display face, expressive section headings, readable interface text and precise technical annotations.">
         <div className="specimens">
-          <div className="specimen"><p className="eyebrow">Bricolage Grotesque / Display</p><p className="display-sample">Form meets function.</p></div>
-          <div className="specimen"><p className="eyebrow">Teachers / Interface</p><p className="body-sample">Make the complex feel remarkably simple.</p><p className="mono muted">JetBrains Mono / 12px / Technical</p></div>
+          <div className="specimen"><p className="eyebrow">Korwyn Court Display / Regular</p><p className="display-sample">Form meets function.</p></div>
+          <div className="specimen"><p className="eyebrow">Teachers / Interface</p><p className="body-sample">Make the complex feel remarkably simple.</p><p className="mono muted">Bricolage Grotesque / Section headings<br />JetBrains Mono / 12px / Technical</p></div>
         </div>
+        <div className="panel glyph-panel"><p className="eyebrow">Court Display / 01 / Glyph inventory</p><p className="glyph-line">ABCDEFGHIJKLM</p><p className="glyph-line">NOPQRSTUVWXYZ</p><p className="glyph-line">0123456789 .,:-/&amp;!?</p><p className="mono muted">Regular / 1000 UPM / 700 cap height / uppercase display</p></div>
       </Section>
       <Section id="components" number="03" title="Components" intro="Working native controls with visible focus, feedback and reduced-motion support. This is the initial component set.">
         <div className="panel-grid">
@@ -139,7 +140,7 @@ export default function Korwin() {
       <Section number="05" title="Rhythm" intro="A four-pixel spacing scale, 2px architectural corners, a 1px structural stroke and short, purposeful transitions.">
         <div className="panel space-demo">{Object.entries(foundations).filter(([name]) => name.startsWith('space-')).map(([name, value]) => <div className="space-row" key={name}><code className="mono">{value}</code><span className="space-bar" style={{ width: value }} aria-hidden="true" /><span className="mono muted">{name}</span></div>)}</div>
       </Section>
-      <footer className="metadata"><span>Korwin 3.0 alpha / Austin Carson</span><a href="https://github.com/austncarsn/korwin-design-system">Source code</a></footer>
+      <footer className="metadata"><span>Korwyn 3.0 alpha / Austin Carson</span><a href="https://github.com/austncarsn/korwin-design-system">Source code</a></footer>
     </main>
   </div>;
 }
